@@ -1,0 +1,36 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  # Aturan desain lokal — packages/klapper_lints.
+  plugins:
+    - custom_lint
+  language:
+    strict-casts: true
+    strict-raw-types: true
+  errors:
+    deprecated_member_use: error
+  exclude:
+    - build/**
+    - test/goldens/**
+
+linter:
+  rules:
+    # --- anti-slop §13 ---
+    prefer_const_constructors: true
+    prefer_const_constructors_in_immutables: true
+    prefer_const_declarations: true
+    prefer_const_literals_to_create_immutables: true
+    prefer_final_locals: true
+
+    # --- kualitas ---
+    always_declare_return_types: true
+    avoid_empty_else: true
+    avoid_print: true
+    cancel_subscriptions: true
+    close_sinks: true
+    require_trailing_commas: true
+    unawaited_futures: true
+    avoid_positional_boolean_parameters: true
+    use_super_parameters: true
+    directives_ordering: true
+    prefer_single_quotes: true

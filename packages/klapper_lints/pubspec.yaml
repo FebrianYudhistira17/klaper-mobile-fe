@@ -1,0 +1,11 @@
+name: klapper_lints
+description: Lint desain Klapper — melarang nilai desain mentah di luar token.
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.10.0
+
+dependencies:
+  analyzer: ">=7.0.0 <11.0.0"
+  custom_lint_builder: ^0.8.1
