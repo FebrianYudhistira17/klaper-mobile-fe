@@ -46,7 +46,11 @@ Future<void> _ketik(
   String sandi = '',
 }) async {
   final fields = find.byType(TextField);
+  await tester.tap(fields.at(0));
+  await tester.pump();
   await tester.enterText(fields.at(0), identitas);
+  await tester.pump();
+  await tester.tap(fields.at(1));
   await tester.pump();
   await tester.enterText(fields.at(1), sandi);
   await tester.pump();

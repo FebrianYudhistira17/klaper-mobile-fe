@@ -95,7 +95,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         '<COPY BELUM ADA: kredensial salah>',
         level: KlapperToastLevel.error,
       );
-    } finally {
+    } on LoginGagalDibaca {
+            // Galat transport sudah tersimpan di provider sebagai AsyncError;
+                  // build() menampilkan KlapperErrorState, jadi tidak dilempar lagi.
+                      } finally {
       if (mounted) setState(() => _mengirim = false);
     }
   }
