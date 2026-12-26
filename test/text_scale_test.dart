@@ -21,6 +21,7 @@ import 'package:klapper_mobile/design_system/patterns/klapper_bottom_nav.dart';
 import 'package:klapper_mobile/design_system/patterns/klapper_tabs.dart';
 import 'package:klapper_mobile/design_system/tokens/spacing.dart';
 import 'package:klapper_mobile/design_system/tokens/theme.dart';
+import 'package:klapper_mobile/features/login/screens/login_screen.dart';
 import 'package:klapper_mobile/features/persetujuan/screens/antrean_persetujuan_screen.dart';
 import 'package:klapper_mobile/features/siswa/data/fixture_siswa.dart';
 import 'package:klapper_mobile/features/siswa/screens/cari_siswa_screen.dart';
@@ -273,6 +274,30 @@ void main() {
       _pangkasTerpasang().difference(acuan),
       isEmpty,
       reason: 'dipangkas di 2,0× di daftar siswa',
+    );
+  });
+
+  // §11 daftar wajib: "Login". Form dua field + tombol; tidak ada yang boleh
+  // terpotong ketika teks sistem 200% (placeholder copy sengaja panjang — ia
+  // mewakili kalimat produk yang nanti mengisi ux.md §10, B22).
+  testWidgets('login: 1,3× dan 2,0× tanpa potongan baru', (tester) async {
+    Widget login() => scopeUji(child: const LoginScreen());
+
+    final acuan = await _pangkasLayar(tester, login, 1.0);
+    expect(acuan, isEmpty, reason: 'terpotong pada 1,0× di layar login');
+
+    final besar = await _pangkasLayar(tester, login, 1.3);
+    expect(
+      besar.difference(acuan),
+      isEmpty,
+      reason: 'ellipsis baru di 1,3× di layar login',
+    );
+
+    await _pasangLayar(tester, login, 2.0);
+    expect(
+      _pangkasTerpasang().difference(acuan),
+      isEmpty,
+      reason: 'dipangkas di 2,0× di layar login',
     );
   });
 

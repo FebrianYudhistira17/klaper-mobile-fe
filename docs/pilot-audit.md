@@ -132,6 +132,18 @@ Date picker **masih default Material** (lihat B6).
 **Kami putuskan:** ikon struktural = tinta (`onSurface`); navy-500 untuk meter.
 Perlu satu kalimat di dokumen.
 
+### A11. Input kata sandi tidak ada di daftar komponen yang ada (ditemukan Fase 4c)
+`KlapperInput` (DESIGN.md §6) tidak punya varian obscured, dan login butuh
+field yang sandinya tidak tampil. `KlapperMaskedField` bukan kandidat: ia
+untuk reveal data sensitif dua langkah, bukan input.
+**Kami putuskan:** komponen baru `KlapperPasswordField` — geometri, border,
+label, dan pesan inline persis `KlapperInput` (lewat `KlapperFieldShell` +
+`klapperFieldDecoration`), ditambah `obscureText` dan ikon tampil/sembunyikan
+yang tooltip-nya [kata kerja]+[objek] dengan objek = label field (pola ux.md §5
+yang sama dengan `KlapperMaskedField`). Ikut galeri (golden + a11y + uji teks
+otomatis); **baseline golden belum dibuat** — menunggu `flutter test
+--update-goldens` di lingkungan yang punya Flutter (B12 soal font berlaku).
+
 ---
 
 ## B · Yang tidak bisa kami putuskan sendiri — butuh keputusan Anda
@@ -376,6 +388,57 @@ bisa muncul dalam mode baca; (b) baris nav per peran (melanggar §12 dan B11);
 (c) `—` di §4.1 berarti "layar kosong + penjelasan", yang sampai hari ini tidak
 punya copy di §10.
 
+### B21. Rute `/login` tidak ada di peta §4.2 (ditemukan Fase 4c)
+
+Peta rute yang terpasang di `lib/app/router.dart` mendaftar lima tujuan nav dan
+rute non-tujuan (`/import`, `/temuan`, `/laporan`, `/audit`, `/verifikasi/:token`)
+— tidak ada `/login`, dan `router_test` menggantung pada salinan peta itu.
+`sesi.dart` menyebut "Login belum dibangun (§5.14 semantik sesi/step-up)".
+
+**Layar login dibangun standalone** (widget + uji, tanpa pemasangan rute),
+karena `router.dart`/`router_test.dart` dibekukan lintas tim untuk sesi ini.
+Perlu keputusan: `/login` masuk ke peta §4.2 sebagai layar pra-nav, atau
+layar ini digantung di tempat lain yang didaftarkan dokumen.
+
+### B22. Copy layar login tidak ada di ux.md §10 (ditemukan Fase 4c)
+
+ux.md §10 adalah daftar kanonik copy; tidak ada satu kalimat pun untuk layar
+login yang bisa dikutip (judul layar, label dua field, tombol masuk, pesan
+wajib diisi, pesan kredensial salah, pesan galat transport). Dokumentasinya
+juga tidak tersedia di lingkungan kerja ini.
+
+Semua string layar login ditulis `<COPY BELUM ADA: …>` (pola
+`docs/prompts/layar-baru.md`) dan didaftarkan sebagai celah ini — bukan
+dikarang. Satu-satunya "copy" yang tidak placeholder adalah tooltip ikon
+tampil/sembunyikan sandi, yang mengikuti pola ux.md §5 yang sudah teruji di
+kode ("Tampilkan {label}" / "Sembunyikan {label}", seperti `KlapperMaskedField`).
+Galat transport ikut pola B7: kalimat transport belum ada di §8.3.
+
+### B23. Lockout & sesi 30 menit tidak dibangun (ditemukan Fase 4c)
+
+PRD dirujuk lewat FR-AUTH-04 (lockout akun) dan FR-AUTH-10 (sesi berakhir
+setelah idle 30 menit — B7 sudah menyebut 401 sesi berakhir), tetapi aturannya
+tidak ada di dokumen yang bisa dibaca (ux.md §5.14 juga tidak tersedia).
+
+Guard mock login hanya menegakkan yang tertulis: kredensial cocok / tidak
+cocok. Lockout, percobaan maksimal, dan sesi 30 menit sengaja TIDAK dibuat —
+membangunnya berarti memilih angka dan perilaku yang belum diputuskan pemilik.
+Tanpa keputusan ini, "galat login" hanya dua: kredensial salah dan kegagalan
+transport.
+
+### B24. Empat keadaan ux.md §14 tidak semuanya berlaku untuk form login
+
+§14 mensyaratkan rangka/kosong/galat/data. Layar login bukan daftar: tidak ada
+"kosong" yang bermakna (form kosong = keadaan awalnya sendiri), dan "muat"
+bukan rangka karena tidak ada data yang dibaca — hanya pengiriman.
+
+Yang dibangun: "muat" = tombol `KlapperButton.busy` (submit ganda tertahan,
+diuji); "galat" terbagi dua — kredensial salah → toast galat (pola guard,
+B18) dan kegagalan transport → `KlapperErrorState` + "Coba ulang" (yang
+mengembalikan form dengan nilai lama); "data" = form itu sendiri. Perlu
+keputusan: apakah pengecualian ini diterima, atau §14 mewajibkan rangka/kosong
+untuk form juga.
+
 ---
 
 ## C · Apakah AI bisa mengeksekusi dari dokumen ini?
@@ -441,3 +504,4 @@ timeline (B2). Dokumen Anda kuat di kulit, belum lengkap di kerangka.
 | 2e | "Akun" §12 dipetakan ke `/pengaturan`; rute non-tujuan dibuka tanpa baris nav; rute tanpa layar → placeholder berrujukan | ux.md §4.2 + §12 (lihat B15) |
 | 4a | `/siswa` = **daftar** tempat pencarian menempel, bukan halaman hasil; barisnya persis transformasi tabel→daftar (NIS mono + Nama (+alias) / rombel + badge, terverifikasi jadi ikon trailing); NISN tidak ditampilkan karena ia kolom yang dicari, bukan yang didaftar; hint field search dikosongkan | ux.md §4.2 + §6.2 + §5.11, DESIGN.md §11 (lihat B16, B17) |
 | 4b | kartu keputusan = satu butir antrean: pengajuan tunggal atau seluruh kelompok pada satu SK; isi kartu diambil dari field yang didaftar alurnya (§5.9 alasan/tanggal efektif/nomor dokumen; §5.4 angkatan/jalur; §6.6 nomor SK + tanggal + jumlah event) **plus identitas siswa**, karena §6.6 tidak mendaftar kolom kartunya sendiri; kenaikan kelas massal ikut bagian "Event status/mutasi" karena §6.6 hanya mendaftar dua bagian; menolak membuka kolom catatan di kartu yang sama, tombol terkunci sampai terisi; peran tanpa hak tidak melihat aksi | ux.md §6.6 + §5.5 + §12 + §4.1, DESIGN.md §6 (lihat B18, B19, B20) |
+| 4c | login: layar standalone tanpa rute (B21); semua copy placeholder `<COPY BELUM ADA: …>` (B22); mock guard cocok/tidak cocok saja — lockout & sesi 30 menit tidak dibangun (B23, FR-AUTH-04/10); komponen `KlapperPasswordField` baru, golden menyusul (A11); galat = toast kredensial / halaman galat transport (B24) | ux.md §4.2 + §10 + §14, DESIGN.md §6 + §11, PRD FR-AUTH-04/FR-AUTH-10 (lihat B21–B24) |
