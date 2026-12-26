@@ -7,6 +7,7 @@ import 'package:klapper_mobile/design_system/tokens/theme.dart';
 import 'package:klapper_mobile/features/audit/data/mock_repository.dart';
 import 'package:klapper_mobile/features/kelas/data/mock_repository.dart';
 import 'package:klapper_mobile/features/klapper/data/mock_repository.dart';
+import 'package:klapper_mobile/features/login/data/mock_login_repository.dart';
 import 'package:klapper_mobile/features/persetujuan/data/mock_repository.dart';
 import 'package:klapper_mobile/features/siswa/data/mock_repository.dart';
 import 'package:klapper_mobile/features/temuan/data/mock_repository.dart';
@@ -21,17 +22,20 @@ import 'package:klapper_mobile/features/temuan/data/mock_repository.dart';
   MockAuditRepository audit,
   MockKelasRepository kelas,
   MockKlapperRepository klapper,
+  MockLoginRepository login,
   MockPersetujuanRepository persetujuan,
   MockSiswaRepository siswa,
   MockTemuanRepository temuan,
 })
 repositoriUji({
+  MockLoginRepository? login,
   MockSiswaRepository? siswa,
   MockPersetujuanRepository? persetujuan,
 }) => (
   siswa: siswa ?? MockSiswaRepository(delay: Duration.zero),
   kelas: MockKelasRepository(delay: Duration.zero),
   klapper: MockKlapperRepository(delay: Duration.zero),
+  login: login ?? MockLoginRepository(delay: Duration.zero),
   persetujuan: persetujuan ?? MockPersetujuanRepository(delay: Duration.zero),
   temuan: MockTemuanRepository(delay: Duration.zero),
   audit: MockAuditRepository(delay: Duration.zero),
@@ -39,16 +43,18 @@ repositoriUji({
 
 /// Wadah provider untuk uji yang membaca state tanpa widget.
 ProviderContainer wadahUji({
+  MockLoginRepository? login,
   MockSiswaRepository? siswa,
   MockPersetujuanRepository? persetujuan,
 }) {
-  final r = repositoriUji(siswa: siswa, persetujuan: persetujuan);
+  final r = repositoriUji(login: login, siswa: siswa, persetujuan: persetujuan);
   return ProviderContainer(
     retry: kebijakanUlang,
     overrides: [
       siswaRepositoryProvider.overrideWithValue(r.siswa),
       kelasRepositoryProvider.overrideWithValue(r.kelas),
       klapperRepositoryProvider.overrideWithValue(r.klapper),
+      loginRepositoryProvider.overrideWithValue(r.login),
       persetujuanRepositoryProvider.overrideWithValue(r.persetujuan),
       temuanRepositoryProvider.overrideWithValue(r.temuan),
       auditRepositoryProvider.overrideWithValue(r.audit),
@@ -68,16 +74,18 @@ ProviderContainer wadahUji({
 /// tidak bocor antar uji.
 Widget scopeUji({
   required Widget child,
+  MockLoginRepository? login,
   MockSiswaRepository? siswa,
   MockPersetujuanRepository? persetujuan,
 }) {
-  final r = repositoriUji(siswa: siswa, persetujuan: persetujuan);
+  final r = repositoriUji(login: login, siswa: siswa, persetujuan: persetujuan);
   return ProviderScope(
     retry: kebijakanUlang,
     overrides: [
       siswaRepositoryProvider.overrideWithValue(r.siswa),
       kelasRepositoryProvider.overrideWithValue(r.kelas),
       klapperRepositoryProvider.overrideWithValue(r.klapper),
+      loginRepositoryProvider.overrideWithValue(r.login),
       persetujuanRepositoryProvider.overrideWithValue(r.persetujuan),
       temuanRepositoryProvider.overrideWithValue(r.temuan),
       auditRepositoryProvider.overrideWithValue(r.audit),

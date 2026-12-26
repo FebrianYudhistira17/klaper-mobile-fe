@@ -38,6 +38,12 @@ final class SesiNotifier extends Notifier<Sesi> {
 
   void gantiPeran(Peran peran) =>
       state = Sesi(aktor: state.aktor, peran: peran);
+
+  /// Tulis hasil login — satu-satunya tempat sesi berganti aktor & peran.
+  /// Dipanggil provider aksi login (login_providers.dart), bukan layar:
+  /// peran bukan parameter layar (komentar di atas).
+  void masuk({required String aktor, required Peran peran}) =>
+      state = Sesi(aktor: aktor, peran: peran);
 }
 
 final sesiProvider = NotifierProvider<SesiNotifier, Sesi>(SesiNotifier.new);

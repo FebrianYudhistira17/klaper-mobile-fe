@@ -16,6 +16,7 @@ import '../design_system/components/klapper_list_row.dart';
 import '../design_system/components/klapper_masked_field.dart';
 import '../design_system/components/klapper_metric.dart';
 import '../design_system/components/klapper_pagination.dart';
+import '../design_system/components/klapper_password_field.dart';
 import '../design_system/components/klapper_select.dart';
 import '../design_system/components/klapper_sheet.dart';
 import '../design_system/components/klapper_skeleton.dart';
@@ -182,6 +183,10 @@ final List<KlapperGallerySection> klapperGallerySections = [
       KlapperGalleryCase(
         'pencarian kosong',
         KlapperSearch(label: 'Cari siswa'),
+      ),
+      KlapperGalleryCase(
+        'kata sandi — tersamar + tombol tampil/sembunyikan',
+        KlapperGalleryPassword(label: 'Kata sandi', initial: 'rahasia1'),
       ),
     ],
   ),
@@ -911,6 +916,39 @@ class _KlapperGallerySearchState extends State<KlapperGallerySearch> {
   @override
   Widget build(BuildContext context) =>
       KlapperSearch(label: widget.label, controller: _ctl);
+}
+
+/// Contoh input kata sandi: sandi awalnya tersamar, ikon di belakang
+/// mengubahnya. State milik contoh (sama dengan `KlapperGalleryInput`).
+class KlapperGalleryPassword extends StatefulWidget {
+  const KlapperGalleryPassword({
+    super.key,
+    required this.label,
+    this.initial = '',
+  });
+
+  final String label;
+  final String initial;
+
+  @override
+  State<KlapperGalleryPassword> createState() =>
+      _KlapperGalleryPasswordState();
+}
+
+class _KlapperGalleryPasswordState extends State<KlapperGalleryPassword> {
+  late final TextEditingController _ctl = TextEditingController(
+    text: widget.initial,
+  );
+
+  @override
+  void dispose() {
+    _ctl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      KlapperPasswordField(label: widget.label, controller: _ctl);
 }
 
 class KlapperGalleryCheckbox extends StatefulWidget {
