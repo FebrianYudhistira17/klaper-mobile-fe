@@ -6,6 +6,8 @@ import '../features/kelas/data/mock_repository.dart';
 import '../features/kelas/models/kelas.dart';
 import '../features/klapper/data/mock_repository.dart';
 import '../features/klapper/models/klapper.dart';
+import '../features/login/data/mock_login_repository.dart';
+import '../features/login/models/akun.dart';
 import '../features/persetujuan/data/mock_repository.dart';
 import '../features/persetujuan/models/pengajuan.dart';
 import '../features/siswa/data/mock_repository.dart';
@@ -28,6 +30,10 @@ final kelasRepositoryProvider = Provider<KelasRepository>(
 
 final klapperRepositoryProvider = Provider<KlapperRepository>(
   (ref) => MockKlapperRepository(),
+);
+
+final loginRepositoryProvider = Provider<LoginRepository>(
+  (ref) => MockLoginRepository(),
 );
 
 final persetujuanRepositoryProvider = Provider<PersetujuanRepository>(

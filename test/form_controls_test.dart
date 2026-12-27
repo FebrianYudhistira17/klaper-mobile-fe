@@ -7,6 +7,7 @@ import 'package:klapper_mobile/design_system/components/klapper_date_field.dart'
 import 'package:klapper_mobile/design_system/components/klapper_field.dart';
 import 'package:klapper_mobile/design_system/components/klapper_form_error_summary.dart';
 import 'package:klapper_mobile/design_system/components/klapper_input.dart';
+import 'package:klapper_mobile/design_system/components/klapper_password_field.dart';
 import 'package:klapper_mobile/design_system/components/klapper_select.dart';
 import 'package:klapper_mobile/design_system/tokens/palette.dart';
 import 'package:klapper_mobile/design_system/tokens/radii.dart';
@@ -127,6 +128,85 @@ void main() {
       final field = tester.widget<TextField>(find.byType(TextField));
       expect(field.minLines, 2);
       expect(field.maxLines, 5);
+    });
+  });
+
+  group('KlapperPasswordField (§6, FR-AUTH)', () {
+    testWidgets('sandi tersamar; toggle mengubah obscureText dan tooltip (§5)', (
+      tester,
+    ) async {
+      final controller = TextEditingController(text: 'rahasia1');
+      addTearDown(controller.dispose);
+      await tester.pumpWidget(
+        harness(
+          KlapperPasswordField(label: 'Kata sandi', controller: controller),
+        ),
+      );
+      await tester.pump();
+
+      final field = tester.widget<TextField>(find.byType(TextField));
+      expect(field.obscureText, isTrue);
+      // Tooltip = label semantik (ux.md §5), kata kerja + objek, objeknya
+      // label field — pola yang sama dengan KlapperMaskedField.
+      final tombol = tester.widget<IconButton>(find.byType(IconButton));
+      expect(tombol.tooltip, 'Tampilkan Kata sandi');
+
+      await tester.tap(find.byType(IconButton));
+      await tester.pump();
+
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).obscureText,
+        isFalse,
+      );
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).tooltip,
+        'Sembunyikan Kata sandi',
+      );
+    });
+
+    testWidgets('galat inline di bawah field, border rose seperti input (§8.1)', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        harness(
+          const KlapperPasswordField(
+            label: 'Kata sandi',
+            error: '<COPY BELUM ADA: kata sandi wajib>',
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('<COPY BELUM ADA: kata sandi wajib>'), findsOneWidget);
+      final field = tester.widget<TextField>(find.byType(TextField));
+      final border = field.decoration!.enabledBorder as OutlineInputBorder;
+      expect(border.borderSide.width, KlapperBorders.message);
+    });
+
+    testWidgets('field disabled: toggle ikut mati dan isi tidak berubah (§4)', (
+      tester,
+    ) async {
+      var changed = 0;
+      await tester.pumpWidget(
+        harness(
+          KlapperPasswordField(
+            label: 'Kata sandi',
+            enabled: false,
+            onChanged: (_) => changed++,
+          ),
+        ),
+      );
+      await tester.pump();
+
+      // `warnIfMissed: false` — sama dengan uji KlapperInput disabled: tap
+      // sengaja tidak mencapai TextField karena dibungkus IgnorePointer.
+      await tester.tap(find.byType(TextField), warnIfMissed: false);
+      await tester.pump();
+      expect(changed, 0);
+      expect(
+        tester.widget<IconButton>(find.byType(IconButton)).onPressed,
+        isNull,
+      );
     });
   });
 
